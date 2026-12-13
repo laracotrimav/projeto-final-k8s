@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todolist
+  namespace: todolist
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: todolist
+  template:
+    metadata:
+      labels:
+        app: todolist
+    spec:
+      containers:
+        - name: todolist
+          image: SEU_USUARIO_DOCKERHUB/todolist:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: todolist-config
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: todolist-secret
+                  key: POSTGRES_PASSWORD

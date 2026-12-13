@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: todolist-migration
+  namespace: todolist
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: migration
+          image: SEU_USUARIO_DOCKERHUB/todolist:latest
+          command: ["python", "-m", "src.migrate"]
+          envFrom:
+            - configMapRef:
+                name: todolist-config
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: todolist-secret
+                  key: POSTGRES_PASSWORD
