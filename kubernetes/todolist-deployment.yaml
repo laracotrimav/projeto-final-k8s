@@ -15,7 +15,8 @@ spec:
     spec:
       containers:
         - name: todolist
-          image: SEU_USUARIO_DOCKERHUB/todolist:latest
+          image: laracotrimav/todolist:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 8000
           envFrom:

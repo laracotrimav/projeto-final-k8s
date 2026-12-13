@@ -1,0 +1,62 @@
+# instala o MicroK8s em todos os nós
+- name: Instalar MicroK8s
+  hosts: kubernetes
+  become: true
+
+  tasks:
+    - name: Atualizar pacotes
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Instalar snapd
+      ansible.builtin.apt:
+        name: snapd
+        state: present
+
+    - name: Instalar MicroK8s
+      ansible.builtin.command:
+        cmd: "snap install microk8s --classic --channel={{ microk8s_channel }}"
+        creates: /snap/bin/microk8s
+
+    - name: Adicionar Ubuntu ao grupo MicroK8s
+      ansible.builtin.user:
+        name: ubuntu
+        groups: microk8s
+        append: true
+
+    - name: Aguardar MicroK8s ficar pronto
+      ansible.builtin.command:
+        cmd: microk8s status --wait-ready
+      changed_when: false
+
+# configura o master
+- name: Configurar master
+  hosts: master
+  become: true
+
+  tasks:
+    - name: Habilitar DNS e armazenamento
+      ansible.builtin.command:
+        cmd: "microk8s enable {{ microk8s_addons | join(' ') }}"
+      register: addons_result
+      changed_when: "'Nothing to do' not in addons_result.stdout"
+
+# conecta os workers
+- name: Conectar workers
+  hosts: workers
+  become: true
+  serial: 1
+
+  tasks:
+    - name: Gerar token de uso único no master
+      ansible.builtin.shell:
+        cmd: microk8s add-node | grep -m1 '^microk8s join'
+      delegate_to: "{{ groups['master'][0] }}"
+      register: join_command
+      no_log: true
+
+    - name: Conectar worker ao cluster
+      ansible.builtin.shell:
+        cmd: "{{ join_command.stdout }} --worker && touch /etc/microk8s-worker-joined"
+        creates: /etc/microk8s-worker-joined
+      no_log: true

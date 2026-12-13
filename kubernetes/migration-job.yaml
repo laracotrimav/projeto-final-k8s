@@ -9,7 +9,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: migration
-          image: SEU_USUARIO_DOCKERHUB/todolist:latest
+          image: laracotrimav/todolist:latest
           command: ["python", "-m", "src.migrate"]
           envFrom:
             - configMapRef:
