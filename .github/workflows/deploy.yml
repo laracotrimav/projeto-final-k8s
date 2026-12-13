@@ -1,4 +1,4 @@
-name: CI/CD Kubernetes
+name: CI - Docker Build e Push
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
       - main
 
 jobs:
-  deploy:
+  build-and-push:
     runs-on: ubuntu-latest
 
     steps:
@@ -28,13 +28,3 @@ jobs:
           context: ./todolist/app
           push: true
           tags: ${{ secrets.DOCKER_USERNAME }}/todolist:latest
-
-      - name: Atualizar aplicação no Kubernetes
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.MASTER_IP }}
-          username: ubuntu
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: |
-            microk8s kubectl rollout restart deployment/todolist -n todolist
-            microk8s kubectl rollout status deployment/todolist -n todolist --timeout=120s
