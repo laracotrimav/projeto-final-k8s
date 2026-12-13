@@ -2,3 +2,4 @@ kubernetes/secret.yaml
 *.db
 __pycache__/
 .venv/
+.terraform/
